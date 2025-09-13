@@ -1,0 +1,68 @@
+// prisma/schema.prisma
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") // put your Neon DB URL in .env
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int    @id @default(autoincrement())
+  name      String
+  email     String @unique
+  phone     String?
+  password  String
+  role      String @default("user")
+  status    String?
+  subscriptions Subscription[]
+}
+
+model Plan {
+  id        Int    @id @default(autoincrement())
+  name      String
+  price     Float
+  dataQuotaGB Int
+  speedMbps Int?
+  autoRenewalAllowed Boolean @default(true)
+  active    Boolean @default(true)
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id              Int    @id @default(autoincrement())
+  userId          Int
+  planId          Int
+  status          String  @default("active")
+  startDate       DateTime @default(now())
+  lastBilledDate  DateTime?
+  lastRenewedDate DateTime?
+  terminatedDate  DateTime?
+  graceTime       Int?
+  user            User   @relation(fields: [userId], references: [id])
+  plan            Plan   @relation(fields: [planId], references: [id])
+  billings        Billing[]
+  logs            SubscriptionLog[]
+}
+
+model Billing {
+  id             Int    @id @default(autoincrement())
+  subscriptionId Int
+  amount         Float
+  billingDate    DateTime @default(now())
+  paymentStatus  String
+  action         String?
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+}
+
+model SubscriptionLog {
+  id             Int    @id @default(autoincrement())
+  subscriptionId Int
+  currentStatus  String
+  nextStatus     String
+  action         String
+  actionDate     DateTime @default(now())
+  by             String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+}

@@ -1,3 +1,4 @@
+//just for demo purposes
 // prisma/schema.prisma
 datasource db {
   provider = "postgresql"
